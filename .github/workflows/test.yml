@@ -43,23 +43,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest pytest-mock pytest-xdist
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install numpy Pillow scipy
-          # Instala pacote local
-          pip install -e .
+          pip install numpy Pillow scipy opencv-python-headless scikit-learn
 
-      - name: Run high priority tests
+      # O repo não é um pacote instalável (sem setup.py/pyproject.toml), então
+      # os testes rodam com "python -m pytest" a partir da raiz, que põe a raiz
+      # no sys.path e permite "import core".
+      - name: Run CPU tests
         run: |
-          pytest tests/high/ -v --tb=short -x
-
-      - name: Run medium priority tests
-        run: |
-          pytest tests/medium/ -v --tb=short -x -m "not gpu and not slow"
+          python -m pytest tests/ -v --tb=short -m "not gpu and not slow"
 
       - name: Generate test summary
         if: always()
         run: |
           echo "=== Test Summary ==="
-          pytest --collect-only -q 2>/dev/null | tail -5 || true
+          python -m pytest tests/ --collect-only -q 2>/dev/null | tail -5 || true
           echo ""
           echo "High priority tests: ✅ (required)"
           echo "Medium priority tests: ✅ (CPU only)"
